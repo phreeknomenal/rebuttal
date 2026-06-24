@@ -61,7 +61,7 @@ Customer's claim: ${input.disputeReason}
 
 Evidence the merchant has:
 ${input.evidenceAvailable.length > 0 ? input.evidenceAvailable.map((e) => `- ${e}`).join('\n') : '- None specified'}
-
+${input.additionalContext ? `\nAdditional context: ${input.additionalContext}` : ''}
 Identify the strengths of available evidence, what critical evidence is missing, and the overall case strength.`,
       },
     ],

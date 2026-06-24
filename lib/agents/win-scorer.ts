@@ -63,7 +63,7 @@ ${criticalGaps.length > 0 ? `Critical missing evidence: ${criticalGaps.join(', '
 Merchant: ${input.merchantName} (${input.merchantCategory})
 Transaction: $${input.transactionAmount} on ${input.transactionDate}
 Customer's claim: ${input.disputeReason}
-
+${input.additionalContext ? `\nAdditional context: ${input.additionalContext}` : ''}
 Provide a win probability score (0–100), verdict, brief reasoning, and the key factors.`,
       },
     ],
