@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { DisputeInput } from '@/lib/schemas'
+import Header from '../components/Header'
 
 type StepId = 'classifier' | 'evidence' | 'scorer' | 'drafter'
 type StepStatus = 'pending' | 'running' | 'done'
@@ -42,6 +43,13 @@ export default function AnalyzePage() {
   const [isDone, setIsDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const started = useRef(false)
+  const draftContainerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (draftContainerRef.current) {
+      draftContainerRef.current.scrollTop = draftContainerRef.current.scrollHeight
+    }
+  }, [draftText])
 
   useEffect(() => {
     if (started.current) return
@@ -105,14 +113,7 @@ export default function AnalyzePage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-slate-900 text-white">
-        <div className="max-w-3xl mx-auto px-6 py-6">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">rebuttal</h1>
-            <span className="text-slate-400 text-sm">AI-powered chargeback intelligence</span>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
         <div>
@@ -144,7 +145,7 @@ export default function AnalyzePage() {
             <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
               Draft Response Letter
             </h3>
-            <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-mono bg-slate-50 rounded-lg p-4 max-h-80 overflow-y-auto">
+            <div ref={draftContainerRef} className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-mono bg-slate-50 rounded-lg p-4 max-h-80 overflow-y-auto">
               {draftText}
               {statuses.drafter === 'running' && (
                 <span className="inline-block w-1.5 h-4 bg-indigo-500 ml-0.5 animate-pulse align-middle" />

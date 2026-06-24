@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnalysisResults } from '@/lib/schemas'
+import Header from '../components/Header'
 
 const DISPUTE_TYPE_LABELS: Record<string, string> = {
   friendly_fraud: 'Friendly Fraud',
@@ -67,22 +68,9 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-slate-900 text-white">
-        <div className="max-w-3xl mx-auto px-6 py-6 flex items-center justify-between">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">rebuttal</h1>
-            <span className="text-slate-400 text-sm">AI-powered chargeback intelligence</span>
-          </div>
-          <button
-            onClick={() => router.push('/')}
-            className="text-slate-400 hover:text-white text-sm transition-colors"
-          >
-            ← New Analysis
-          </button>
-        </div>
-      </header>
+      <Header showBack />
 
-      <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
+      <main className="max-w-3xl mx-auto px-6 py-10 pb-16 space-y-6">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Dispute Analysis Report</h2>
           <p className="text-slate-500 mt-1">
@@ -205,7 +193,7 @@ export default function ReportPage() {
               {copied ? '✓ Copied' : 'Copy Letter'}
             </button>
           </div>
-          <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-mono bg-slate-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+          <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-mono bg-slate-50 rounded-lg p-4 max-h-[32rem] overflow-y-auto">
             {draftLetter}
           </div>
         </div>

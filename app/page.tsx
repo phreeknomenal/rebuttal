@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { DisputeInput } from '@/lib/schemas'
+import Header from './components/Header'
 
 const EVIDENCE_OPTIONS = [
   'Delivery confirmation / tracking number',
@@ -56,14 +57,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-slate-900 text-white">
-        <div className="max-w-3xl mx-auto px-6 py-6">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">rebuttal</h1>
-            <span className="text-slate-400 text-sm">AI-powered chargeback intelligence</span>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="max-w-3xl mx-auto px-6 py-10">
         <div className="mb-8">
@@ -80,7 +74,7 @@ export default function Home() {
               Transaction Details
             </h3>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   Merchant Name
@@ -115,7 +109,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
                   Transaction Amount
