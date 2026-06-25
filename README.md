@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rebuttal
 
-## Getting Started
+AI-powered chargeback dispute analysis and response generation. Enter a dispute case, and a 4-step agent pipeline classifies the dispute, audits your evidence, scores your win probability, and drafts a ready-to-submit rebuttal letter.
 
-First, run the development server:
+## How It Works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Each dispute runs through a sequential AI pipeline:
+
+```
+Input → Classifier → Evidence Auditor → Win Scorer → Response Drafter → Report
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Classifier** — Identifies the dispute type (friendly fraud, item not received, unauthorized charge, etc.) using structured tool use
+2. **Evidence Auditor** — Reviews available evidence against what's needed to win, flags critical gaps
+3. **Win Probability Scorer** — Produces a 0–100 score and verdict (Likely Win / Toss-Up / Likely Loss) with key factors
+4. **Response Drafter** — Streams a complete, professional rebuttal letter ready to submit to the card network
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The pipeline view shows each step completing in real time. The report page presents the full analysis with color-coded win probability, evidence assessment, and a copyable draft letter.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- **Framework** — Next.js 16 (App Router)
+- **Language** — TypeScript
+- **AI** — Anthropic SDK (`claude-sonnet-4-6`) with structured tool use + streaming
+- **Validation** — Zod for typed structured outputs from the LLM
+- **Styling** — Tailwind CSS
+- **Deploy** — Vercel
 
-To learn more about Next.js, take a look at the following resources:
+## Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git clone https://github.com/phreeknomenal/rebuttal
+cd rebuttal
+npm install
+cp env.example .env.local
+# Add your Anthropic API key to .env.local
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
+## Architecture Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The API route (`/api/analyze`) streams Server-Sent Events to the client as each pipeline step completes. This lets the UI show live step progress without polling. The final drafter step streams text chunks directly so the letter appears word-by-word in real time.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Structured outputs (steps 1–3) use Anthropic's tool use with `tool_choice: { type: 'tool' }` to force a schema-conforming JSON response, validated at runtime with Zod.
