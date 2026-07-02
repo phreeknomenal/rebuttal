@@ -28,6 +28,22 @@ The pipeline view shows each step completing in real time. The report page prese
 - **Styling** — Tailwind CSS
 - **Deploy** — Vercel
 
+## Try It
+
+No sample data is seeded, so use a case like this to see the full pipeline in action:
+
+| Field | Value |
+|-------|-------|
+| Merchant Name | Acme Software Co. |
+| Merchant Category | Software / Subscription |
+| Transaction Amount | 49.99 |
+| Transaction Date | Any date in the last 30 days |
+| Customer's Dispute Reason | "I didn't authorize this charge" |
+| Additional Context | Customer has an active account and logged in the day of the charge |
+| Available Evidence | Check "Customer communication records," "Transaction logs / timestamps," and "Identity verification (IP, device fingerprint)" |
+
+This combination reads as friendly fraud with strong contradicting evidence, so it exercises the full range of the pipeline — classification, evidence gap analysis, a high win-probability score, and a complete drafted rebuttal letter.
+
 ## Setup
 
 ```bash
