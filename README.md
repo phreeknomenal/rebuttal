@@ -2,6 +2,8 @@
 
 AI-powered chargeback dispute analysis and response generation. Enter a dispute case, and a 4-step agent pipeline classifies the dispute, audits your evidence, scores your win probability, and drafts a ready-to-submit rebuttal letter.
 
+**Live demo:** [rebuttal-m99l.vercel.app](https://rebuttal-m99l.vercel.app/)
+
 ## How It Works
 
 Each dispute runs through a sequential AI pipeline:
