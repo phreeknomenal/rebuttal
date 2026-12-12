@@ -5,14 +5,16 @@ import {
   EvidenceAuditResult,
 } from '../schemas'
 import { runStructured } from './structured'
+import { DEFAULT_MODEL, type ModelId } from '../models'
 
 export async function auditEvidence(
   input: DisputeInput,
-  classification: ClassificationResult
+  classification: ClassificationResult,
+  model: ModelId = DEFAULT_MODEL
 ): Promise<EvidenceAuditResult> {
   return runStructured({
     step: 'Evidence auditor',
-    model: 'claude-sonnet-4-6',
+    model,
     schema: EvidenceAuditResultSchema,
     prompt: `You are a chargeback analyst. Audit the evidence for this ${classification.disputeType} dispute.
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ALLOWED_MODELS, DEFAULT_MODEL } from './models'
 
 export const DisputeInputSchema = z.object({
   merchantName: z.string(),
@@ -15,6 +16,11 @@ export const DisputeInputSchema = z.object({
   disputeReason: z.string(),
   evidenceAvailable: z.array(z.string()),
   additionalContext: z.string().optional(),
+})
+
+// Request body for /api/analyze: the dispute plus an optional model override.
+export const AnalyzeRequestSchema = DisputeInputSchema.extend({
+  model: z.enum(ALLOWED_MODELS).default(DEFAULT_MODEL),
 })
 
 export const ClassificationResultSchema = z.object({
@@ -55,6 +61,7 @@ export const WinScoreResultSchema = z.object({
 })
 
 export type DisputeInput = z.infer<typeof DisputeInputSchema>
+export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>
 export type ClassificationResult = z.infer<typeof ClassificationResultSchema>
 export type EvidenceAuditResult = z.infer<typeof EvidenceAuditResultSchema>
 export type WinScoreResult = z.infer<typeof WinScoreResultSchema>

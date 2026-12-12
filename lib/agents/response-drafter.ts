@@ -1,7 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk'
 import { DisputeInput, ClassificationResult, EvidenceAuditResult, WinScoreResult } from '../schemas'
-
-const anthropic = new Anthropic()
+import { anthropic } from './structured'
+import { DEFAULT_MODEL, type ModelId } from '../models'
 
 const DISPUTE_TYPE_LABELS: Record<string, string> = {
   friendly_fraud: 'Friendly Fraud',
@@ -18,11 +17,12 @@ export async function* draftResponse(
   input: DisputeInput,
   classification: ClassificationResult,
   evidenceAudit: EvidenceAuditResult,
-  winScore: WinScoreResult
+  winScore: WinScoreResult,
+  model: ModelId = DEFAULT_MODEL
 ): AsyncGenerator<string> {
   const stream = anthropic.messages.stream({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 2048,
+    model,
+    max_tokens: 16000,
     messages: [
       {
         role: 'user',

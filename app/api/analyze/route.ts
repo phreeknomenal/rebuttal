@@ -1,13 +1,16 @@
 import { NextRequest } from 'next/server'
-import { DisputeInputSchema } from '@/lib/schemas'
+import { AnalyzeRequestSchema } from '@/lib/schemas'
 import { classifyDispute } from '@/lib/agents/classifier'
 import { auditEvidence } from '@/lib/agents/evidence-auditor'
 import { scoreWin } from '@/lib/agents/win-scorer'
 import { draftResponse } from '@/lib/agents/response-drafter'
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const input = DisputeInputSchema.parse(body)
+  const parsed = AnalyzeRequestSchema.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) {
+    return Response.json({ error: 'Invalid request', issues: parsed.error.issues }, { status: 400 })
+  }
+  const { model, ...input } = parsed.data
 
   const encoder = new TextEncoder()
 
@@ -21,20 +24,20 @@ export async function POST(request: NextRequest) {
 
       try {
         send('step', { step: 'classifier', status: 'running' })
-        const classification = await classifyDispute(input)
+        const classification = await classifyDispute(input, model)
         send('step', { step: 'classifier', status: 'done', result: classification })
 
         send('step', { step: 'evidence', status: 'running' })
-        const evidenceAudit = await auditEvidence(input, classification)
+        const evidenceAudit = await auditEvidence(input, classification, model)
         send('step', { step: 'evidence', status: 'done', result: evidenceAudit })
 
         send('step', { step: 'scorer', status: 'running' })
-        const winScore = await scoreWin(input, classification, evidenceAudit)
+        const winScore = await scoreWin(input, classification, evidenceAudit, model)
         send('step', { step: 'scorer', status: 'done', result: winScore })
 
         send('step', { step: 'drafter', status: 'running' })
         let draftLetter = ''
-        for await (const chunk of draftResponse(input, classification, evidenceAudit, winScore)) {
+        for await (const chunk of draftResponse(input, classification, evidenceAudit, winScore, model)) {
           draftLetter += chunk
           send('draft_chunk', { text: chunk })
         }

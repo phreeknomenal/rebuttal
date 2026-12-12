@@ -1,10 +1,14 @@
 import { ClassificationResultSchema, DisputeInput, ClassificationResult } from '../schemas'
 import { runStructured } from './structured'
+import { DEFAULT_MODEL, type ModelId } from '../models'
 
-export async function classifyDispute(input: DisputeInput): Promise<ClassificationResult> {
+export async function classifyDispute(
+  input: DisputeInput,
+  model: ModelId = DEFAULT_MODEL
+): Promise<ClassificationResult> {
   return runStructured({
     step: 'Classifier',
-    model: 'claude-sonnet-4-6',
+    model,
     schema: ClassificationResultSchema,
     prompt: `You are a chargeback specialist. Classify this dispute using the definitions below.
 

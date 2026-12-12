@@ -6,11 +6,13 @@ import {
   WinScoreResult,
 } from '../schemas'
 import { runStructured } from './structured'
+import { DEFAULT_MODEL, type ModelId } from '../models'
 
 export async function scoreWin(
   input: DisputeInput,
   classification: ClassificationResult,
-  evidenceAudit: EvidenceAuditResult
+  evidenceAudit: EvidenceAuditResult,
+  model: ModelId = DEFAULT_MODEL
 ): Promise<WinScoreResult> {
   const criticalGaps = evidenceAudit.missingEvidence
     .filter((e) => e.importance === 'critical')
@@ -18,7 +20,7 @@ export async function scoreWin(
 
   return runStructured({
     step: 'Win scorer',
-    model: 'claude-sonnet-4-6',
+    model,
     schema: WinScoreResultSchema,
     prompt: `You are a chargeback arbitration expert. Score the merchant's win probability.
 
