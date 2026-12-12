@@ -4,6 +4,18 @@ import type { z } from 'zod'
 
 export const anthropic = new Anthropic()
 
+export interface StepUsage {
+  model: string
+  inputTokens: number
+  outputTokens: number
+  durationMs: number
+}
+
+export interface StepOutput<T> {
+  result: T
+  usage: StepUsage
+}
+
 interface StructuredRequest<S extends z.ZodType> {
   step: string
   model: string
@@ -19,7 +31,8 @@ export async function runStructured<S extends z.ZodType>({
   model,
   schema,
   prompt,
-}: StructuredRequest<S>): Promise<z.infer<S>> {
+}: StructuredRequest<S>): Promise<StepOutput<z.infer<S>>> {
+  const startedAt = performance.now()
   const response = await anthropic.messages.parse({
     model,
     max_tokens: 16000,
@@ -34,5 +47,13 @@ export async function runStructured<S extends z.ZodType>({
     throw new Error(`${step} hit the output token limit`)
   }
 
-  return schema.parse(response.parsed_output)
+  return {
+    result: schema.parse(response.parsed_output),
+    usage: {
+      model: response.model,
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+      durationMs: Math.round(performance.now() - startedAt),
+    },
+  }
 }

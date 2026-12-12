@@ -1,11 +1,11 @@
 import { ClassificationResultSchema, DisputeInput, ClassificationResult } from '../schemas'
-import { runStructured } from './structured'
+import { runStructured, type StepOutput } from './structured'
 import { DEFAULT_MODEL, type ModelId } from '../models'
 
 export async function classifyDispute(
   input: DisputeInput,
   model: ModelId = DEFAULT_MODEL
-): Promise<ClassificationResult> {
+): Promise<StepOutput<ClassificationResult>> {
   return runStructured({
     step: 'Classifier',
     model,

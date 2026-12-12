@@ -1,5 +1,5 @@
 import { DisputeInput, ClassificationResult, EvidenceAuditResult, WinScoreResult } from '../schemas'
-import { anthropic } from './structured'
+import { anthropic, type StepUsage } from './structured'
 import { DEFAULT_MODEL, type ModelId } from '../models'
 
 const DISPUTE_TYPE_LABELS: Record<string, string> = {
@@ -19,7 +19,8 @@ export async function* draftResponse(
   evidenceAudit: EvidenceAuditResult,
   winScore: WinScoreResult,
   model: ModelId = DEFAULT_MODEL
-): AsyncGenerator<string> {
+): AsyncGenerator<string, StepUsage> {
+  const startedAt = performance.now()
   const stream = anthropic.messages.stream({
     model,
     max_tokens: 16000,
@@ -56,5 +57,16 @@ Format as a clean, complete letter. Do not include placeholders for evidence —
     ) {
       yield event.delta.text
     }
+  }
+
+  const message = await stream.finalMessage()
+  if (message.stop_reason === 'refusal') {
+    throw new Error('Response drafter was declined by the model')
+  }
+  return {
+    model: message.model,
+    inputTokens: message.usage.input_tokens,
+    outputTokens: message.usage.output_tokens,
+    durationMs: Math.round(performance.now() - startedAt),
   }
 }

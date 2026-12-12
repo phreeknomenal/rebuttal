@@ -5,7 +5,7 @@ import {
   EvidenceAuditResult,
   WinScoreResult,
 } from '../schemas'
-import { runStructured } from './structured'
+import { runStructured, type StepOutput } from './structured'
 import { DEFAULT_MODEL, type ModelId } from '../models'
 
 export async function scoreWin(
@@ -13,7 +13,7 @@ export async function scoreWin(
   classification: ClassificationResult,
   evidenceAudit: EvidenceAuditResult,
   model: ModelId = DEFAULT_MODEL
-): Promise<WinScoreResult> {
+): Promise<StepOutput<WinScoreResult>> {
   const criticalGaps = evidenceAudit.missingEvidence
     .filter((e) => e.importance === 'critical')
     .map((e) => e.item)

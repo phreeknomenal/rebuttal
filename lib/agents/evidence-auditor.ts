@@ -4,14 +4,14 @@ import {
   ClassificationResult,
   EvidenceAuditResult,
 } from '../schemas'
-import { runStructured } from './structured'
+import { runStructured, type StepOutput } from './structured'
 import { DEFAULT_MODEL, type ModelId } from '../models'
 
 export async function auditEvidence(
   input: DisputeInput,
   classification: ClassificationResult,
   model: ModelId = DEFAULT_MODEL
-): Promise<EvidenceAuditResult> {
+): Promise<StepOutput<EvidenceAuditResult>> {
   return runStructured({
     step: 'Evidence auditor',
     model,
