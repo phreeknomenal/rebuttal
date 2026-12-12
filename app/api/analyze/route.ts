@@ -4,13 +4,30 @@ import { classifyDispute } from '@/lib/agents/classifier'
 import { auditEvidence } from '@/lib/agents/evidence-auditor'
 import { scoreWin } from '@/lib/agents/win-scorer'
 import { draftResponse } from '@/lib/agents/response-drafter'
+import { DEFAULT_MODEL } from '@/lib/models'
+import { corsHeaders, isEvalsOrigin, passcodeMatches } from '@/lib/evals-access'
+
+export function OPTIONS(request: NextRequest) {
+  return new Response(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) })
+}
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get('origin')
+  const cors = corsHeaders(origin)
+
   const parsed = AnalyzeRequestSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
-    return Response.json({ error: 'Invalid request', issues: parsed.error.issues }, { status: 400 })
+    return Response.json(
+      { error: 'Invalid request', issues: parsed.error.issues },
+      { status: 400, headers: cors }
+    )
   }
   const { model, ...input } = parsed.data
+
+  const needsPasscode = isEvalsOrigin(origin) || model !== DEFAULT_MODEL
+  if (needsPasscode && !passcodeMatches(request.headers.get('x-evals-passcode'))) {
+    return Response.json({ error: 'Passcode required' }, { status: 401, headers: cors })
+  }
 
   const encoder = new TextEncoder()
 
@@ -59,6 +76,7 @@ export async function POST(request: NextRequest) {
 
   return new Response(stream, {
     headers: {
+      ...cors,
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
